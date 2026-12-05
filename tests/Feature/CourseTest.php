@@ -46,8 +46,7 @@ class CourseTest extends TestCase
         $response->assertSee('CourseHub');
         $response->assertSee('Full Stack Web Development dengan Laravel 13');
         $response->assertSee('Sandhika Galih');
-        $response->assertSee('Login');
-        $response->assertSee('Register');
+        $response->assertSee('Login Admin');
     }
 
     public function test_course_detail_page_displays_complete_information(): void
@@ -55,7 +54,7 @@ class CourseTest extends TestCase
         $course = Course::first();
 
         // Test access by slug
-        $response = $this->get('/courses/' . $course->slug);
+        $response = $this->get('/courses/'.$course->slug);
 
         $response->assertStatus(200);
         $response->assertSee($course->title);
@@ -66,7 +65,7 @@ class CourseTest extends TestCase
         $response->assertSee($course->description);
 
         // Test fallback access by id also works
-        $responseById = $this->get('/courses/' . $course->id);
+        $responseById = $this->get('/courses/'.$course->id);
         $responseById->assertStatus(200);
     }
 
@@ -79,4 +78,3 @@ class CourseTest extends TestCase
         $response->assertDontSee('Python untuk Data Science');
     }
 }
-
