@@ -21,15 +21,16 @@
                         <i class="bi bi-grid me-1"></i> Katalog Kursus
                     </a>
                 </li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('articles.*') ? 'active fw-semibold' : '' }}" href="{{ route('articles.index') }}"><i class="bi bi-newspaper me-1"></i> Artikel</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('gallery') ? 'active fw-semibold' : '' }}" href="{{ route('gallery') }}"><i class="bi bi-images me-1"></i> Galeri</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('about') ? 'active fw-semibold' : '' }}" href="{{ route('about') }}"><i class="bi bi-building me-1"></i> Tentang</a></li>
             </ul>
             <div class="d-flex align-items-center gap-2 small">
-                <a href="javascript:void(0)" class="text-light text-opacity-75 text-decoration-none disabled" tabindex="-1" aria-disabled="true">
-                    Login
-                </a>
-                <span class="text-secondary">|</span>
-                <a href="javascript:void(0)" class="text-light text-opacity-75 text-decoration-none disabled" tabindex="-1" aria-disabled="true">
-                    Register
-                </a>
+                @auth
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-primary">Dashboard Admin</a>
+                @else
+                    <a href="{{ route('admin.login') }}" class="btn btn-sm btn-outline-light">Login Admin</a>
+                @endauth
             </div>
         </div>
     </div>
