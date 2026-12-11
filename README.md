@@ -1,181 +1,195 @@
-# UTS Rekayasa Web - CourseHub (Platform Belajar Online)
+# CourseHub — Platform Belajar Online
 
-Repositori ini dibuat untuk memenuhi tugas **Ujian Tengah Semester (UTS)** mata kuliah **Rekayasa Web**, Program Studi Sistem Informasi S-1, Fakultas Ilmu Komputer, Universitas Pamulang.
+**Live Demo (Wasmer Edge):** https://belajar-laravel-vigarp.wasmer.app/
 
----
-
-## 👤 Identitas Mahasiswa
-* **Nama Lengkap:** Vigar Rivai Putra
-* **NIM:** 251011700088
-* **Kode Kelas:** 03SIFE003
-* **Program Studi:** Sistem Informasi S-1
-* **Dosen Pengampu:** Afif Efendi, M.Kom.
-* **Tema Penugasan:** Platform Belajar Online (Digit Terakhir NIM: 8)
-* **Judul Project:** CourseHub - Platform Belajar Online
+Aplikasi web **CourseHub** adalah platform belajar online berbasis Laravel yang memiliki halaman katalog publik serta panel admin untuk pengelolaan konten kursus, artikel, galeri, dan profil perusahaan.
 
 ---
 
-## 📌 Ruang Lingkup Aplikasi (Fokus Utama)
+## Identitas Mahasiswa
 
-Aplikasi CourseHub berfokus pada dua halaman utama yang dirancang secara terintegrasi, responsif, dan interaktif:
+| Keterangan | Detail |
+| :--- | :--- |
+| **Nama Lengkap** | Vigar Rivai Putra |
+| **NIM** | 251011700088 |
+| **Kode Kelas** | 03SIFE003 |
+| **Program Studi** | Sistem Informasi S-1, Fakultas Ilmu Komputer, Universitas Pamulang |
+| **Dosen Pengampu** | Afif Efendi, M.Kom. |
+| **Tema Penugasan** | Platform Belajar Online (Digit Terakhir NIM: 8) |
+| **Judul Project** | CourseHub - Platform Belajar Online |
 
+---
+
+## Tech Stack
+
+- **Backend:** Laravel 13, PHP 8.3+ (Sail menggunakan PHP 8.5)
+- **Database:** MySQL 8
+- **Frontend:** Laravel Blade, Bootstrap 5 (aset lokal di `public/bootstrap/`), Bootstrap Icons, DataTables 2
+- **Laporan PDF:** `barryvdh/laravel-dompdf`
+- **Dev & Testing:** Laravel Sail (Docker), PHPUnit 12, Laravel Pint
+
+---
+
+## Fitur Project
+
+### 1. Menu & Halaman Publik
+- **Beranda & Katalog Kursus (`/`):** Menampilkan daftar kursus dengan filter kategori dinamis (`?category=...`), harga terformat Rupiah / Gratis, dan navigasi cepat.
+- **Detail Kursus (`/courses/{slug}`):** Menampilkan informasi lengkap kursus, durasi, instruktur, biaya investasi, modal pendaftaran, serta rekomendasi kursus terkait.
+- **Artikel (`/artikel` & `/artikel/{slug}`):** Menampilkan daftar dan detail artikel yang berstatus `Terbit`.
+- **Galeri (`/galeri`):** Menampilkan dokumentasi foto kegiatan/kelas.
+- **Tentang (`/tentang`):** Menampilkan profil perusahaan (tentang, visi, misi, dan kontak).
+
+### 2. Menu & Dashboard Admin (`/admin`)
+- **Dashboard (`/admin`):** Ringkasan total kursus, artikel, galeri, serta daftar 5 kursus terbaru.
+- **Kursus / Layanan (`/admin/courses`):** CRUD kursus, pemilihan kategori melalui dropdown, upload gambar, dan **Cetak Laporan PDF** (`/admin/courses/pdf`, A4 landscape).
+- **Artikel (`/admin/articles`):** CRUD artikel dengan status `Terbit` / `Draft` dan upload gambar opsional.
+- **Galeri (`/admin/galleries`):** CRUD foto galeri dengan judul, deskripsi, dan upload gambar.
+- **Profil Perusahaan (`/admin/profile`):** Pengelolaan data profil perusahaan (satu record utama).
+
+### 3. Autentikasi & Keamanan
+- **Login Admin Manual berbasis Session** (`/admin/login`, `/admin/logout`) menggunakan `Auth::attempt()` dengan regenerasi session & CSRF token.
+- **Proteksi Route:** Seluruh route `/admin/*` dilindungi middleware `auth`; pengunjung belum login otomatis diarahkan ke halaman login admin.
+- **Password Hashing:** Password akun admin disimpan dalam bentuk hash (`password => 'hashed'`).
+
+### 4. Validasi Form & Upload Gambar
+- Validasi server-side pada setiap form CRUD (field wajib, batas panjang karakter, harga numerik minimal `0`, validasi kategori dropdown via `Rule::in`, status artikel `Terbit`/`Draft`, dan format email).
+- Upload gambar terpusat melalui trait `HandlesImageUpload` ke `public/assets/images/` dengan validasi format `png, jpg, jpeg, webp` (maks. 2 MB) dan penghapusan otomatis file lama hasil upload saat edit/hapus data.
+
+---
+
+## Struktur Database
+
+Skema database (`db_course_hub`) terdiri dari 5 tabel utama yang berdiri independen sesuai domain masing-masing (ditambah tabel bawaan Laravel seperti `migrations`, `sessions`, dan `cache`):
+
+```mermaid
+erDiagram
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        timestamps created_at_updated_at
+    }
+
+    courses {
+        bigint id PK
+        string title
+        string slug UK
+        string instructor
+        string duration
+        string image
+        decimal price
+        string category
+        text description
+        timestamps created_at_updated_at
+    }
+
+    articles {
+        bigint id PK
+        string title
+        string slug UK
+        string author
+        text content
+        string image
+        string status
+        timestamps created_at_updated_at
+    }
+
+    galleries {
+        bigint id PK
+        string title
+        text description
+        string image
+        timestamps created_at_updated_at
+    }
+
+    company_profiles {
+        bigint id PK
+        string name
+        string tagline
+        text about
+        text vision
+        text mission
+        string address
+        string phone
+        string email
+        string image
+        timestamps created_at_updated_at
+    }
 ```
-[ Beranda / Home Page ] (GET /)
-       │
-       ├── Filter Kategori & Daftar Katalog Kursus
-       └── Klik Kartu Kursus / Tombol "Detail"
-              │
-              ▼
-[ Halaman Detail Kursus ] (GET /courses/{slug})
-       ├── Silabus & Rincian Materi
-       ├── Sidebar Info Investasi & Benefit
-       ├── Modal Konfirmasi Pendaftaran Belajar
-       └── Rekomendasi Kursus Terkait
-```
 
 ---
 
-## 🏠 1. Halaman Home / Beranda (`/`)
+## Panduan Instalasi
 
-Halaman Beranda (`courses.index`) berfungsi sebagai etalase utama platform yang menampilkan seluruh katalog kursus yang tersedia beserta navigasi dan filter kategori.
+### Opsi 1: Native (PHP, Composer & MySQL Lokal / Laragon / XAMPP)
 
-### Fitur & Komponen Halaman Home:
-1. **Hero Welcome Section:**
-   - Menyambut pengunjung dengan judul *"Welcome To Platform Belajar Online - CourseHub"*.
-   - Menyajikan pengenalan singkat mengenai platform belajar koding dan teknologi bersama instruktur berpengalaman.
-
-2. **Sistem Filter Kategori Dinamis:**
-   - Menyediakan tombol filter cepat berbasis kategori kursus:
-     - `Semua` (Menampilkan seluruh kursus)
-     - `Web Development`
-     - `Data Science`
-     - `UI/UX Design`
-     - `Mobile Development`
-     - `Cloud & DevOps`
-     - `Cyber Security`
-     - `Database`
-   - State tombol aktif (*active state*) menyesuaikan kategori yang sedang dipilih melalui query parameter URL `?category=...`.
-
-3. **Grid Katalog Kursus Responsif:**
-   - Disusun menggunakan tata letak grid Bootstrap 5 yang adaptif terhadap perangkat mobile, tablet, hingga desktop (`col-sm-6 col-lg-3`).
-   - Setiap kartu kursus memuat informasi lengkap:
-     - **Thumbnail Gambar Kursus:** Memuat aset ilustrasi SVG dari folder `public/assets/images/` dengan rasio 16:9 yang rapi.
-     - **Badge Kategori:** Menandai bidang topik kursus.
-     - **Judul Kursus:** Teks judul dengan efek interaktif hover link.
-     - **Instruktur Pengampu:** Ikon profil disertai nama pengajar.
-     - **Estimasi Durasi Belajar:** Estimasi jam dan minggu durasi penyelesaian.
-     - **Format Harga Mata Uang Rupiah:** Diformat rapi (misal: `Rp 350.000` atau `Gratis`).
-     - **Tombol Aksi Detail:** Mengarahkan langsung ke halaman detail kursus via rute SEO-friendly slug.
-
-4. **Empty State Alert:**
-   - Menampilkan notifikasi visual informatif dan tombol *"Tampilkan Semua Kursus"* apabila kategori yang dipilih tidak memiliki data kursus.
-
----
-
-## 📖 2. Halaman Detail Kursus (`/courses/{slug}`)
-
-Halaman Detail (`courses.show`) menyajikan rincian komprehensif dari sebuah kursus terpilih, memberikan gambaran materi, informasi investasi, hingga opsi pendaftaran.
-
-### Fitur & Komponen Halaman Detail:
-1. **Navigasi Breadcrumbs:**
-   - Memudahkan pengguna memahami posisi navigasi (*Beranda > Katalog Kursus > [Judul Kursus]*).
-   - Menyediakan jalur navigasi cepat untuk kembali ke katalog utama.
-
-2. **Banner Media & Header Kursus:**
-   - Menampilkan poster/gambar kursus utama dalam ukuran besar dan jernih.
-   - Dilengkapi badge kategori dan badge benefit *"Sertifikat Penyelesaian"*.
-   - Menampilkan judul lengkap kursus dan kode identifikasi kursus (`#ID`).
-
-3. **Deskripsi & Capaian Materi Pembelajaran:**
-   - **Deskripsi Kursus:** Ringkasan latar belakang, sasaran kursus, dan kompetensi yang dibangun.
-   - **Materi yang Akan Dipelajari:** Daftar poin materi interaktif (fundamental terstruktur, studi kasus proyek riil dunia kerja, akses source code & aset, serta forum diskusi dengan instruktur).
-
-4. **Sticky Sidebar Panel Informasi Kursus:**
-   - Panel samping melayang (*sticky sidebar*) yang tetap terlihat saat pengguna menggulir halaman.
-   - Menampilkan ringkasan ringkas:
-     - **Biaya Investasi Belajar:** Nominal harga kursus dengan tipografi tegas.
-     - **Instruktur Pengampu**
-     - **Total Durasi Kursus**
-     - **Label Kategori**
-     - **Hak Akses:** Seumur Hidup (*Lifetime Access*).
-
-5. **Modal Interaktif Pendaftaran Kursus:**
-   - Tombol Call-to-Action (CTA) *"Daftar Kursus Sekarang"* memicu Bootstrap Modal dialog konfirmasi pendaftaran.
-   - Modal menampilkan ringkasan kursus yang akan diambil, total investasi, dan tombol konfirmasi belajar.
-
-6. **Rekomendasi Kursus Terkait (*Related Courses*):**
-   - Menampilkan hingga 3 rekomendasi kursus lain dalam kategori atau bidang yang sama di bagian bawah halaman detail.
-   - Dilengkapi gambar, nama instruktur, harga, serta tombol detail cepat untuk mendukung kemudahan eksplorasi materi lain.
-
----
-
-## 🛠️ Spesifikasi Teknis & Skema Database
-
-1. **Framework:** Laravel 13
-2. **Database:** MySQL (`db_uts_251011700088`)
-3. **Frontend:** Laravel Blade & Bootstrap 5
-4. **Penyimpanan Aset Lokal:**
-   - Bootstrap 5 Lokal: `public/bootstrap/` (sesuai petunjuk nomor 5 soal UTS)
-   - Gambar Kursus: `public/assets/images/`
-5. **Struktur Tabel `courses`:**
-   | Kolom | Tipe Data | Keterangan |
-   |---|---|---|
-   | `id` | `BIGINT UNSIGNED (PK)` | Auto Increment ID |
-   | `title` | `VARCHAR(255)` | Judul Kursus |
-   | `slug` | `VARCHAR(255) (UNIQUE)` | URL Slug ramah SEO |
-   | `instructor` | `VARCHAR(255)` | Nama Instruktur Pengampu |
-   | `duration` | `VARCHAR(255)` | Durasi & Estimasi Belajar |
-   | `image` | `VARCHAR(255)` | Nama File Gambar di `public/assets/images/` |
-   | `price` | `DECIMAL(12,2)` | Biaya Kursus (Rupiah) |
-   | `category` | `VARCHAR(255)` | Kategori / Bidang Kursus |
-   | `description` | `TEXT (NULLABLE)` | Deskripsi Lengkap Silabus |
-   | `created_at`, `updated_at` | `TIMESTAMP` | Timestamp Record |
-
----
-
-## 🚀 Panduan Instalasi & Menjalankan Aplikasi
-
-### Opsi 1: Menggunakan PHP CLI & Web Server Lokal (Laragon / XAMPP)
-1. Clone repository ini:
+1. **Clone repository & masuk ke folder project:**
    ```bash
-   git clone <URL_REPOSITORY_GITHUB>
-   cd UTS_251011700088
+   git clone <URL_REPOSITORY>
+   cd CourseHub
    ```
-2. Salin environment file & pasang dependensi:
+2. **Salin file `.env` dan install dependensi:**
    ```bash
    cp .env.example .env
    composer install
    php artisan key:generate
    ```
-3. Buat database baru di MySQL dengan nama `db_uts_251011700088`.
-4. Sesuaikan konfigurasi database pada `.env`:
+3. **Buat database MySQL** (misalnya `db_course_hub`) lalu sesuaikan konfigurasi di `.env`:
    ```env
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
-   DB_DATABASE=db_uts_251011700088
+   DB_DATABASE=db_course_hub
    DB_USERNAME=root
    DB_PASSWORD=
    ```
-5. Jalankan migrasi tabel dan seeding data kursus:
+4. **Siapkan tabel & data awal** (pilih salah satu):
+   - Via migrasi & seeder:
+     ```bash
+     php artisan migrate --seed
+     ```
+   - Atau import langsung file SQL [`database/db_course_hub.sql`](database/db_course_hub.sql) ke database MySQL Anda.
+5. **Jalankan server lokal:**
    ```bash
-   php artisan migrate --seed
+   php artisan serve
    ```
-6. Jalankan server lokal Laravel:
-   ```bash
-   php artisan serve --port=8002
-   ```
-7. Buka browser pada tautan: **[http://127.0.0.1:8002](http://127.0.0.1:8002)**.
+   Akses aplikasi di `http://127.0.0.1:8000`.
 
 ---
 
 ### Opsi 2: Menggunakan Laravel Sail (Docker)
-1. Jalankan container Docker:
+
+1. **Salin `.env` dan sesuaikan konfigurasi database serta port di `.env`** (misalnya `APP_PORT=8001`).
+2. **Jalankan container Sail:**
    ```bash
    ./vendor/bin/sail up -d
    ```
-2. Jalankan migrasi dan seeder:
+3. **Generate key, jalankan migrasi, dan seeder:**
    ```bash
+   ./vendor/bin/sail artisan key:generate
    ./vendor/bin/sail artisan migrate --seed
    ```
-3. Akses aplikasi melalui browser di **`http://localhost:8002`**.
+4. **Akses aplikasi** melalui `http://127.0.0.1:<APP_PORT>` (default port `80`).
+
+---
+
+## Akun Admin Default (Hasil Seeder)
+
+- **URL Login:** `/admin/login`
+- **Email:** `admin@example.com`
+- **Password:** `password`
+
+---
+
+## Pengujian
+
+Jalankan test suite dengan PHPUnit:
+
+```bash
+# Native
+php artisan test
+
+# Laravel Sail
+./vendor/bin/sail artisan test
+```
