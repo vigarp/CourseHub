@@ -107,8 +107,18 @@ class AdminTest extends TestCase
     public function test_course_form_validation_rejects_invalid_input(): void
     {
         $this->actingAs(User::factory()->create())
-            ->post('/admin/courses', ['price' => -5, 'image' => UploadedFile::fake()->create('a.pdf', 10)])
+            ->post('/admin/courses', ['category' => 'Kategori Tidak Valid', 'price' => -5, 'image' => UploadedFile::fake()->create('a.pdf', 10)])
             ->assertSessionHasErrors(['title', 'instructor', 'duration', 'category', 'price', 'image']);
+    }
+
+    public function test_course_create_form_renders_category_dropdown(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/admin/courses/create')
+            ->assertOk()
+            ->assertSee('<select name="category"', false)
+            ->assertSee('Web Development')
+            ->assertSee('Data Science');
     }
 
     public function test_article_crud(): void

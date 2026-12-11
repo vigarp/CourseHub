@@ -8,6 +8,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminCourseController extends Controller
@@ -23,7 +24,7 @@ class AdminCourseController extends Controller
 
     public function create(): View
     {
-        $categories = Course::distinct()->pluck('category');
+        $categories = $this->availableCategories();
 
         return view('admin.courses.create', compact('categories'));
     }
@@ -34,7 +35,7 @@ class AdminCourseController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'instructor' => ['required', 'string', 'max:255'],
             'duration' => ['required', 'string', 'max:100'],
-            'category' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', 'max:100', Rule::in($this->availableCategories())],
             'price' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string'],
             'image' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
@@ -51,7 +52,7 @@ class AdminCourseController extends Controller
     public function edit(string|int $id): View
     {
         $course = Course::findOrFail($id);
-        $categories = Course::distinct()->pluck('category');
+        $categories = $this->availableCategories();
 
         return view('admin.courses.edit', compact('course', 'categories'));
     }
@@ -64,7 +65,7 @@ class AdminCourseController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'instructor' => ['required', 'string', 'max:255'],
             'duration' => ['required', 'string', 'max:100'],
-            'category' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', 'max:100', Rule::in($this->availableCategories())],
             'price' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string'],
             'image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
@@ -97,6 +98,17 @@ class AdminCourseController extends Controller
         $pdf = Pdf::loadView('admin.courses.pdf', compact('courses'))->setPaper('a4', 'landscape');
 
         return $pdf->stream('laporan-kursus.pdf');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function availableCategories(): array
+    {
+        return array_values(array_unique(array_merge(
+            Course::CATEGORIES,
+            Course::distinct()->pluck('category')->filter()->all(),
+        )));
     }
 
     private function uniqueSlug(string $title): string

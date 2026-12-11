@@ -7,10 +7,12 @@
     </div>
     <div class="col-md-4 mb-3">
         <label class="form-label">Kategori</label>
-        <input type="text" name="category" list="category-list" value="{{ old('category', $course->category ?? '') }}" class="form-control @error('category') is-invalid @enderror">
-        <datalist id="category-list">
-            @foreach ($categories as $category)<option value="{{ $category }}">@endforeach
-        </datalist>
+        <select name="category" class="form-select @error('category') is-invalid @enderror">
+            <option value="">-- Pilih Kategori --</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category }}" @selected(old('category', $course->category ?? '') === $category)>{{ $category }}</option>
+            @endforeach
+        </select>
         @error('category')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
     <div class="col-md-4 mb-3">

@@ -11,6 +11,21 @@ class Course extends Model
     /** @use HasFactory<CourseFactory> */
     use HasFactory;
 
+    /**
+     * Daftar kategori standar kursus.
+     *
+     * @var list<string>
+     */
+    public const CATEGORIES = [
+        'Web Development',
+        'Data Science',
+        'UI/UX Design',
+        'Mobile Development',
+        'Cloud & DevOps',
+        'Cyber Security',
+        'Database',
+    ];
+
     protected $fillable = [
         'title',
         'slug',
